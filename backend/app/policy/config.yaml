@@ -1,0 +1,55 @@
+# Store policy for the Support Resolution Agent.
+#
+# This file is the single source of truth for policy. The policy engine
+# (policy/rules.py) enforces it, and get_policy() renders the text the agent
+# reads from it, so the two can never disagree.
+#
+# Rationale for each value: docs/decisions.md
+# Money: decimal strings, never floats.
+
+version: 1
+effective_date: "2026-12-02"
+
+store:
+  timezone: America/New_York      # every day count uses this clock
+  currency: USD                   # v1 supports one currency only
+
+returns:
+  window_days: 30                 # counted from the delivery date
+  window_inclusive: true          # day 30 is allowed; ends 23:59 store time
+  starts_from: delivery_date
+
+refunds:
+  auto_approve_limit: "100.00"    # at or below: allowed without approval
+  limit_inclusive: true           # exactly 100.00 is auto-approved
+  limit_scope: cumulative_per_order   # sum of all refunds on the order counts
+  cap: order_total                # total refunds <= items + shipping + tax
+
+lost_package:
+  carrier_lost_status: true       # carrier marks it lost -> eligible
+  no_scan_days: 7                 # or 7+ full days since last scan in transit
+  remedies: [reship, refund]
+
+delivered_not_received:
+  action: escalate                # no automatic refund or reship in v1
+  goodwill_reship_enabled: false  # reserved for a later version
+
+damaged_or_wrong_item:
+  no_return_below: "25.00"        # per line item value
+  at_or_above_requires: create_return   # return first, then remedy in same ticket
+  remedies: [refund, reship]
+
+reships:
+  max_per_order: 1                # across all reasons
+
+order_changes:
+  address_change_allowed_before: fulfillment
+  cancellation_allowed_before: fulfillment
+
+approvals:
+  follow_up: templated            # templated message after a staff decision
+
+agent_limits:
+  max_iterations: 10
+  max_cost_usd_per_run: "0.50"    # starting value; tune after the Phase 8 baseline
+  timeout_seconds: 120            # starting value; tune after the Phase 8 baseline
