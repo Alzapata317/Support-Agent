@@ -27,6 +27,17 @@ Where is my order · package not received · damaged or wrong item · returns ·
 
 Python, FastAPI, Pydantic, SQLAlchemy and Alembic · Celery and Redis · Supabase (Postgres, Auth, Realtime) · Claude · React, TypeScript and Vite · Railway. No agent framework: the agent loop, policy engine and trace store are written by hand.
 
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.12+.
+
+```bash
+make install   # dependencies + git hooks
+make check     # lint, type check, guard check and tests (same as CI)
+```
+
+Every change goes through a pull request that must pass CI. Rules for coding agents working in this repo are in [`CLAUDE.md`](CLAUDE.md).
+
 ## Policy
 
 Store policy lives in [`backend/app/policy/config.yaml`](backend/app/policy/config.yaml). The reasoning behind each value is in [`docs/decisions.md`](docs/decisions.md).
